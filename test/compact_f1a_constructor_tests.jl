@@ -3,6 +3,7 @@ module CompactF1AConstructorTests
 using AcousticAnalogies
 using CCBlade
 using FileIO: load
+using ForwardDiff
 using KinematicCoordinateTransformations
 using StaticArrays
 using JLD2
@@ -47,6 +48,54 @@ end
                 @test getproperty(se, field) ≈ getproperty(se_0theta, field)
             end
         end
+    end
+
+    @testset "ImpermeableNonCompactF1ASourceElement" begin
+        ρ0 = 1.1
+        c0 = 340.0
+        dA = 0.2
+        τ = 0.37
+        t0 = -0.2
+        ω = 1.7
+        θ0 = 0.4
+        trans = SteadyRotXTransformation(t0, ω, θ0)
+
+        # Define the source trajectory in its original frame, then independently
+        # differentiate its rotated position to check the element transformation.
+        q(t) = @SVector [0.3 + 0.2*t, 1.1*cos(0.7*t), -0.4 + 0.6*sin(1.2*t)]
+        rotate_x(angle, v) = @SVector [v[1], cos(angle)*v[2] - sin(angle)*v[3], sin(angle)*v[2] + cos(angle)*v[3]]
+        transformed_position(t) = rotate_x(ω*(t - t0) + θ0, q(t))
+        q0 = q(τ)
+        q1 = @SVector [ForwardDiff.derivative(t -> q(t)[i], τ) for i in 1:3]
+        q2 = @SVector [ForwardDiff.derivative(t -> ForwardDiff.derivative(s -> q(s)[i], t), τ) for i in 1:3]
+
+        nhat_function(t) = @SVector [0.3 + 0.1*t, -0.4 + 0.2*t, 0.8 - 0.3*t]
+        loading_function(t) = @SVector [2.0 - 0.4*t, -3.0 + 0.3*t, 4.0 + 0.2*t]
+        nhat = nhat_function(τ)
+        nhatdot = @SVector [ForwardDiff.derivative(t -> nhat_function(t)[i], τ) for i in 1:3]
+        f0dot = loading_function(τ)
+        f1dot = @SVector [ForwardDiff.derivative(t -> loading_function(t)[i], τ) for i in 1:3]
+        se = ImpermeableNonCompactF1ASourceElement(ρ0, c0, q0, q1, q2, dA, nhat, nhatdot, f0dot, f1dot, τ)
+        se_trans = trans(se)
+
+        expected_position = transformed_position(τ)
+        expected_velocity = @SVector [ForwardDiff.derivative(t -> transformed_position(t)[i], τ) for i in 1:3]
+        expected_acceleration = @SVector [ForwardDiff.derivative(t -> ForwardDiff.derivative(s -> transformed_position(s)[i], t), τ) for i in 1:3]
+        angle = ω*(τ - t0) + θ0
+
+        @test se_trans.ρ0 == ρ0
+        @test se_trans.c0 == c0
+        @test se_trans.dA == dA
+        @test se_trans.τ == τ
+        @test se_trans.y0dot ≈ expected_position
+        @test se_trans.y1dot ≈ expected_velocity
+        @test se_trans.y2dot ≈ expected_acceleration
+        @test se_trans.nhat ≈ rotate_x(angle, nhat_function(τ))
+        expected_nhatdot = @SVector [ForwardDiff.derivative(t -> rotate_x(ω*(t - t0) + θ0, nhat_function(t))[i], τ) for i in 1:3]
+        @test se_trans.nhatdot ≈ expected_nhatdot
+        @test se_trans.f0dot ≈ rotate_x(angle, loading_function(τ))
+        expected_f1dot = @SVector [ForwardDiff.derivative(t -> rotate_x(ω*(t - t0) + θ0, loading_function(t))[i], τ) for i in 1:3]
+        @test se_trans.f1dot ≈ expected_f1dot
     end
 
     @testset "CompactF1ASourceElement, CCBlade" begin
