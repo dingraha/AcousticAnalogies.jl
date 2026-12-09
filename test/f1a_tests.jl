@@ -138,6 +138,42 @@ end
     @test isapprox(l.coeffs[2], 2, atol=0.1)
 end
 
+@testset "Impermeable F1A scalar-component constructors" begin
+    ρ0, c0 = 1.23, 340.5
+    y = (1.1, 2.2, 3.3)
+    dA = 0.45
+    nhat = (0.2, 0.4, 0.8)
+    f0dot = (5.5, 6.6, 7.7)
+    τ = 0.9
+
+    se = ImpermeableNonCompactF1ASourceElement(ρ0, c0, y..., dA, nhat..., f0dot..., τ)
+    @test se.ρ0 == ρ0
+    @test se.c0 == c0
+    @test se.y0dot == collect(y)
+    @test se.dA == dA
+    @test se.nhat == collect(nhat)
+    @test se.f0dot == collect(f0dot)
+    @test se.τ == τ
+    @test all(iszero, se.y1dot)
+    @test all(iszero, se.y2dot)
+    @test all(iszero, se.nhatdot)
+    @test all(iszero, se.f1dot)
+
+    f1dot = (8.8, 9.9, 10.1)
+    se_with_f1dot = ImpermeableNonCompactF1ASourceElement(ρ0, c0, y..., dA, nhat..., f0dot..., f1dot..., τ)
+    @test se_with_f1dot.ρ0 == ρ0
+    @test se_with_f1dot.c0 == c0
+    @test se_with_f1dot.y0dot == collect(y)
+    @test se_with_f1dot.dA == dA
+    @test se_with_f1dot.nhat == collect(nhat)
+    @test se_with_f1dot.f0dot == collect(f0dot)
+    @test se_with_f1dot.f1dot == collect(f1dot)
+    @test se_with_f1dot.τ == τ
+    @test all(iszero, se_with_f1dot.y1dot)
+    @test all(iszero, se_with_f1dot.y2dot)
+    @test all(iszero, se_with_f1dot.nhatdot)
+end
+
 function if1_integrand(se, obs, t)
     c0 = se.c0
 
