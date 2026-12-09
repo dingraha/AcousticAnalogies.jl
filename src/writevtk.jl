@@ -63,40 +63,40 @@ end
 function _write_data_to_vtk!(vtkfile, ses::AbstractArray{<:CompactF1ASourceElement})
     # Now need to add the cell data. I would have expected to have to flatten
     # these arrays, but apparently that's not necessary.
-    vtkfile["Length", WriteVTK.VTKCellData()] = mapview(:Δr, ses)
-    vtkfile["CSArea", WriteVTK.VTKCellData()] = mapview(:Λ, ses)
-    vtkfile["Position", WriteVTK.VTKCellData()] = hcat(mapview(:y0dot, ses)...)
-    vtkfile["Velocity", WriteVTK.VTKCellData()] = hcat(mapview(:y1dot, ses)...)
-    vtkfile["Acceleration", WriteVTK.VTKCellData()] = hcat(mapview(:y2dot, ses)...)
-    vtkfile["Jerk", WriteVTK.VTKCellData()] = hcat(mapview(:y3dot, ses)...)
-    vtkfile["Loading", WriteVTK.VTKCellData()] = hcat(mapview(:f0dot, ses)...)
-    vtkfile["LoadingDot", WriteVTK.VTKCellData()] = hcat(mapview(:f1dot, ses)...)
+    vtkfile["Length", WriteVTK.VTKCellData()] = mapview(x -> x.Δr, ses)
+    vtkfile["CSArea", WriteVTK.VTKCellData()] = mapview(x -> x.Λ, ses)
+    vtkfile["Position", WriteVTK.VTKCellData()] = hcat(mapview(x -> x.y0dot, ses)...)
+    vtkfile["Velocity", WriteVTK.VTKCellData()] = hcat(mapview(x -> x.y1dot, ses)...)
+    vtkfile["Acceleration", WriteVTK.VTKCellData()] = hcat(mapview(x -> x.y2dot, ses)...)
+    vtkfile["Jerk", WriteVTK.VTKCellData()] = hcat(mapview(x -> x.y3dot, ses)...)
+    vtkfile["Loading", WriteVTK.VTKCellData()] = hcat(mapview(x -> x.f0dot, ses)...)
+    vtkfile["LoadingDot", WriteVTK.VTKCellData()] = hcat(mapview(x -> x.f1dot, ses)...)
 end
 
 function _write_data_to_vtk!(vtkfile, ses::AbstractArray{<:Union{TBLTESourceElement,LBLVSSourceElement,TipVortexSourceElement}})
     # Now need to add the cell data. I would have expected to have to flatten
     # these arrays, but apparently that's not necessary.
-    vtkfile["Length", WriteVTK.VTKCellData()] = mapview(:Δr, ses)
-    vtkfile["Chord", WriteVTK.VTKCellData()] = mapview(:chord, ses)
-    vtkfile["Position", WriteVTK.VTKCellData()] = hcat(mapview(:y0dot, ses)...)
-    vtkfile["Velocity", WriteVTK.VTKCellData()] = hcat(mapview(:y1dot, ses)...)
-    vtkfile["FluidVelocity", WriteVTK.VTKCellData()] = hcat(mapview(:y1dot_fluid, ses)...)
-    vtkfile["SpanUnitVector", WriteVTK.VTKCellData()] = hcat(mapview(:span_uvec, ses)...)
-    vtkfile["ChordUnitVector", WriteVTK.VTKCellData()] = hcat(mapview(:chord_uvec, ses)...)
+    vtkfile["Length", WriteVTK.VTKCellData()] = mapview(x -> x.Δr, ses)
+    vtkfile["Chord", WriteVTK.VTKCellData()] = mapview(x -> x.chord, ses)
+    vtkfile["Position", WriteVTK.VTKCellData()] = hcat(mapview(x -> x.y0dot, ses)...)
+    vtkfile["Velocity", WriteVTK.VTKCellData()] = hcat(mapview(x -> x.y1dot, ses)...)
+    vtkfile["FluidVelocity", WriteVTK.VTKCellData()] = hcat(mapview(x -> x.y1dot_fluid, ses)...)
+    vtkfile["SpanUnitVector", WriteVTK.VTKCellData()] = hcat(mapview(x -> x.span_uvec, ses)...)
+    vtkfile["ChordUnitVector", WriteVTK.VTKCellData()] = hcat(mapview(x -> x.chord_uvec, ses)...)
 end
 
 function _write_data_to_vtk!(vtkfile, ses::AbstractArray{<:Union{TEBVSSourceElement,CombinedNoTipBroadbandSourceElement,CombinedWithTipBroadbandSourceElement}})
     # Now need to add the cell data. I would have expected to have to flatten
     # these arrays, but apparently that's not necessary.
-    vtkfile["Length", WriteVTK.VTKCellData()] = mapview(:Δr, ses)
-    vtkfile["Chord", WriteVTK.VTKCellData()] = mapview(:chord, ses)
-    vtkfile["TrailingEdgeThickness", WriteVTK.VTKCellData()] = mapview(:h, ses)
-    vtkfile["TrailingEdgeAngle", WriteVTK.VTKCellData()] = mapview(:Psi, ses)
-    vtkfile["Position", WriteVTK.VTKCellData()] = hcat(mapview(:y0dot, ses)...)
-    vtkfile["Velocity", WriteVTK.VTKCellData()] = hcat(mapview(:y1dot, ses)...)
-    vtkfile["FluidVelocity", WriteVTK.VTKCellData()] = hcat(mapview(:y1dot_fluid, ses)...)
-    vtkfile["SpanUnitVector", WriteVTK.VTKCellData()] = hcat(mapview(:span_uvec, ses)...)
-    vtkfile["ChordUnitVector", WriteVTK.VTKCellData()] = hcat(mapview(:chord_uvec, ses)...)
+    vtkfile["Length", WriteVTK.VTKCellData()] = mapview(x -> x.Δr, ses)
+    vtkfile["Chord", WriteVTK.VTKCellData()] = mapview(x -> x.chord, ses)
+    vtkfile["TrailingEdgeThickness", WriteVTK.VTKCellData()] = mapview(x -> x.h, ses)
+    vtkfile["TrailingEdgeAngle", WriteVTK.VTKCellData()] = mapview(x -> x.Psi, ses)
+    vtkfile["Position", WriteVTK.VTKCellData()] = hcat(mapview(x -> x.y0dot, ses)...)
+    vtkfile["Velocity", WriteVTK.VTKCellData()] = hcat(mapview(x -> x.y1dot, ses)...)
+    vtkfile["FluidVelocity", WriteVTK.VTKCellData()] = hcat(mapview(x -> x.y1dot_fluid, ses)...)
+    vtkfile["SpanUnitVector", WriteVTK.VTKCellData()] = hcat(mapview(x -> x.span_uvec, ses)...)
+    vtkfile["ChordUnitVector", WriteVTK.VTKCellData()] = hcat(mapview(x -> x.chord_uvec, ses)...)
 end
 
 function to_vtu(name, obs::AbstractAcousticObserver, t; sphere_radius=1.0, n=10, kwargs...)

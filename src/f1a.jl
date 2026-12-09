@@ -374,9 +374,8 @@ of time length `period`. `axis` indicates which axis of `apth` the time for a
 source varies.
 """
 function common_obs_time(apth, period, n, axis=1)
-    # Make an array that behaves like a time array. 4%-6%
-    # faster than creating the array with getproperty.
-    t_obs = mapview(:t, apth)
+    # Make an array that behaves like a time array.
+    t_obs = mapview(x -> x.t, apth)
 
     # Get the first time for all the sources (returns a view ♥).
     t_starts = selectdim(t_obs, axis, 1)
@@ -480,9 +479,9 @@ function combine!(apth_out, apth, time_axis; f_interp=akima)
     # didn't pass in the cache. But it's nice to not have to worry about passing
     # it in.
     # But now I'm using FlexiMaps.mapview.
-    t_obs = mapview(:t, apth)
-    p_m = mapview(:p_m, apth)
-    p_d = mapview(:p_d, apth)
+    t_obs = mapview(x -> x.t, apth)
+    p_m = mapview(x -> x.p_m, apth)
+    p_d = mapview(x -> x.p_d, apth)
 
     # Unpack the output arrays for clarity.
     t_common = AcousticMetrics.time(apth_out)
@@ -546,15 +545,15 @@ function combine(apth, period, n::Integer, axis::Integer=1; f_interp=akima)
     apth_ja = JuliennedArrays.Slices(apth, alongs...)
 
     p_m_interp = mapreduce(+, apth_ja) do p
-        t_obs = mapview(:t, p)
-        p_m = mapview(:p_m, p)
+        t_obs = mapview(x -> x.t, p)
+        p_m = mapview(x -> x.p_m, p)
         out = f_interp(t_obs, p_m, t_common)
         return out
     end
 
     p_d_interp = mapreduce(+, apth_ja) do p
-        t_obs = mapview(:t, p)
-        p_d = mapview(:p_d, p)
+        t_obs = mapview(x -> x.t, p)
+        p_d = mapview(x -> x.p_d, p)
         out = f_interp(t_obs, p_d, t_common)
         return out
     end

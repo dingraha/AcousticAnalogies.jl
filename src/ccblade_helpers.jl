@@ -15,9 +15,9 @@ function _standard_ccblade_transform(rotor::CCBlade.Rotor, sections::AbstractVec
     # r = SingleFieldStructArray(sections, Val{:r})
     # Vx = SingleFieldStructArray(ops, Val{:Vx})
     # Vy = SingleFieldStructArray(ops, Val{:Vy})
-    r = mapview(:r, sections)
-    Vx = mapview(:Vx, ops)
-    Vy = mapview(:Vy, ops)
+    r = mapview(x -> x.r, sections)
+    Vx = mapview(x -> x.Vx, ops)
+    Vy = mapview(x -> x.Vy, ops)
     if positive_x_rotation
         rot_trans = SteadyRotXTransformation.(t0, Vy./(r.*cos_precone), 0.0)  # size (num_radial,)
     else
@@ -938,7 +938,7 @@ end
 Construct and return a Vector of the lengths of each CCBlade section.
 """
 function get_ccblade_dradii(rotor, sections)
-    radii = mapview(:r, sections)
+    radii = mapview(x -> x.r, sections)
     dradii = get_dradii(radii, rotor.Rhub, rotor.Rtip)
     return dradii
 end
